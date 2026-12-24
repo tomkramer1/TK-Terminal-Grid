@@ -1,0 +1,22 @@
+# Local development outputs
+.DS_Store
+node_modules/
+dist/
+build/
+.env
+.env.*
+
+.build/
+.swiftpm/
+
+# Local notes, tool state and credentials
+.handoff/
+.claude/
+.codex/
+*.xcuserstate
+xcuserdata/
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
