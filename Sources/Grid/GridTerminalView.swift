@@ -2,6 +2,8 @@ import AppKit
 import SwiftTerm
 
 final class GridTerminalView: LocalProcessTerminalView {
+    static let defaultPointSize: CGFloat = 14
+
     // Keep the whole gesture together, even if Option changes during the click.
     private var forwardingRightClick = false
     var rightClickPasteboard: NSPasteboard = .general

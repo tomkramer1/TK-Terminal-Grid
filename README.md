@@ -36,6 +36,8 @@ Claude Code and Codex CLI are optional and installed separately. Grid launches t
 | Start another zsh session | **⌘T** or **+ New Terminal** |
 | Open a project | Drop a folder or press **⌘O** |
 | Focus a pane | Click inside the terminal |
+| Increase or decrease text in the focused pane | **⌘+** (or **⌘=**) / **⌘−** in one-point steps from 8 to 36 pt |
+| Reset the focused pane to 14 pt | **⌘0** |
 | Resize | Drag the gap between panes or rows |
 | Maximize or restore | Click the diagonal arrows in a pane header |
 | Copy or paste | **⌘C** / **⌘V** |

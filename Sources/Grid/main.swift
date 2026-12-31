@@ -3,6 +3,39 @@ import SwiftTerm
 
 final class GridWindow: NSWindow {
     var focusChanged: (() -> Void)?
+
+    // Handle the shifted and unshifted plus key before SwiftTerm sees it.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        if firstResponder is GridTerminalView, event.type == .keyDown {
+            switch (modifiers, event.charactersIgnoringModifiers) {
+            case (.command, "="), (.command, "+"), ([.command, .shift], "+"):
+                increaseTerminalFont()
+            case (.command, "-"):
+                decreaseTerminalFont()
+            case (.command, "0"):
+                resetTerminalFont()
+            default:
+                return super.performKeyEquivalent(with: event)
+            }
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    @objc func increaseTerminalFont() { resizeText(by: 1) }
+    @objc func decreaseTerminalFont() { resizeText(by: -1) }
+    @objc func resetTerminalFont() { resizeText(by: 0) }
+
+    private func resizeText(by delta: CGFloat) {
+        guard let terminal = firstResponder as? GridTerminalView else { return }
+        let current = terminal.font.pointSize
+        let size = delta == 0 ? GridTerminalView.defaultPointSize : min(36, max(8, current + delta))
+        if size != current {
+            terminal.font = .monospacedSystemFont(ofSize: size, weight: .regular)
+        }
+    }
+
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         let accepted = super.makeFirstResponder(responder)
         if accepted { focusChanged?() }
@@ -45,7 +78,7 @@ final class Pane: NSView, LocalProcessTerminalViewDelegate {
         wantsLayer = true
         layer?.cornerRadius = 10
         header.font = .monospacedSystemFont(ofSize: 13, weight: .semibold)
-        terminal.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
+        terminal.font = .monospacedSystemFont(ofSize: GridTerminalView.defaultPointSize, weight: .regular)
         terminal.processDelegate = self
         for button in [expand, close] {
             button.isBordered = false
@@ -170,6 +203,11 @@ final class GridApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
         edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        let view = NSMenu(title: "View")
+        menu.addItem(withTitle: "View", action: nil, keyEquivalent: "").submenu = view
+        view.addItem(withTitle: "Increase Font Size", action: #selector(GridWindow.increaseTerminalFont), keyEquivalent: "+")
+        view.addItem(withTitle: "Decrease Font Size", action: #selector(GridWindow.decreaseTerminalFont), keyEquivalent: "-")
+        view.addItem(withTitle: "Reset Font Size", action: #selector(GridWindow.resetTerminalFont), keyEquivalent: "0")
         NSApp.mainMenu = menu
         window.title = "TK Terminal Grid"
         window.delegate = self
